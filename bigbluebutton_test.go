@@ -30,7 +30,7 @@ func TestGetLink(t *testing.T) {
 		AttendeePw  string `url:"attendeePW"`
 	}{"Software Development", "mod123", "att123"}
 
-	l, err := s.GetLink("create", data)
+	l, err := s.GetLink("create", &data)
 
 	if err != nil {
 		t.Error(err)
@@ -42,4 +42,21 @@ func TestGetLink(t *testing.T) {
 		"&checksum=6c6c2369941b22ed746e36ac61cd5f8f947dd308"
 
 	CheckStr(t, l, expected)
+}
+
+func TestRequest(t *testing.T) {
+	s := NewServer(url, secret)
+
+	data := struct {
+		MeetingId   string `url:"meetingID"`
+		ModeratorPw string `url:"moderatorPW"`
+		AttendeePw  string `url:"attendeePW"`
+	}{"Software Development", "mod123", "att123"}
+
+	_, err := s.Request("create", &data, nil)
+	if err != nil {
+		t.Error(err)
+		return
+	}
+
 }

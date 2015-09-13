@@ -41,3 +41,8 @@ func (s *Server) GetLink(method string, data interface{}) (string, error) {
 
 	return url, nil
 }
+
+func (s *Server) Request(method string, data interface{}, body interface{}) (interface{}, error) {
+	r := struct{ response string }{""}
+	return &r, nil
+}
