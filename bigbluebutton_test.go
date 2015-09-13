@@ -38,7 +38,8 @@ func TestGetLink(t *testing.T) {
 	}
 
 	expected := "http://104.131.160.203/bigbluebutton/api/create" +
-		"?attendeePW=att123&meetingID=Software+Development&moderatorPW=mod123" +
+		"?attendeePW=att123&meetingID=Software+Development" +
+		"&moderatorPW=mod123" +
 		"&checksum=6c6c2369941b22ed746e36ac61cd5f8f947dd308"
 
 	CheckStr(t, l, expected)
@@ -53,10 +54,18 @@ func TestRequest(t *testing.T) {
 		AttendeePw  string `url:"attendeePW"`
 	}{"Software Development", "mod123", "att123"}
 
-	_, err := s.Request("create", &data, nil)
+	res, err := s.Request("create", &data, nil)
 	if err != nil {
 		t.Error(err)
 		return
 	}
 
+	bbbRes := &Response{}
+
+	if err = bbbRes.Unmarshal(res); err != nil {
+		t.Error(err)
+		return
+	}
+
+	CheckStr(t, bbbRes.ReturnCode, "SUCCESS")
 }
