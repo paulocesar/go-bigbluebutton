@@ -4,8 +4,8 @@ import (
 	"testing"
 )
 
-var url = "http://192.168.25.183/bigbluebutton/"
-var secret = "f9caeab233f2a50d74f5bbe4d4ddfa82"
+var url = "http://104.131.160.203/bigbluebutton/"
+var secret = "5d147f71304097fab535120c809545bc"
 
 func CheckStr(t *testing.T, value string, expected string) {
 	if value != expected {
@@ -30,16 +30,16 @@ func TestGetLink(t *testing.T) {
 		AttendeePw  string `url:"attendeePW"`
 	}{"Software Development", "mod123", "att123"}
 
-	l, err := s.GetLink("join", data)
+	l, err := s.GetLink("create", data)
 
 	if err != nil {
 		t.Error(err)
 		return
 	}
 
-	expected := "http://192.168.25.183/bigbluebutton/api/" +
-		"join?meetingID=hello&name=sample" +
-		"&checksum=96439ae007036f5927e4883d892e84366e64b582"
+	expected := "http://104.131.160.203/bigbluebutton/api/create" +
+		"?attendeePW=att123&meetingID=Software+Development&moderatorPW=mod123" +
+		"&checksum=6c6c2369941b22ed746e36ac61cd5f8f947dd308"
 
 	CheckStr(t, l, expected)
 }
