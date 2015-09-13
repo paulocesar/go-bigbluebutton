@@ -2,17 +2,28 @@ package bigbluebutton
 
 import (
 	"crypto/sha1"
-	//"encoding/base64"
 	"encoding/hex"
 	"github.com/google/go-querystring/query"
 )
 
 type Server struct {
-	url    string
-	secret string
+	Url    string
+	Secret string
 }
 
-func (s Server) GetLink(method string, data interface{}) (string, error) {
+func NewServer(url string, secret string) *Server {
+	s := new(Server)
+
+	if url[len(url)-1:] != "/" {
+		url += "/"
+	}
+
+	s.Url = url
+	s.Secret = secret
+	return s
+}
+
+func (s *Server) GetLink(method string, data interface{}) (string, error) {
 	v, err := query.Values(data)
 
 	if err != nil {
@@ -21,8 +32,12 @@ func (s Server) GetLink(method string, data interface{}) (string, error) {
 
 	params := v.Encode()
 	bs := sha1.New()
+	bs.Write([]byte(method))
 	bs.Write([]byte(params))
+	bs.Write([]byte(s.Secret))
 
-	return params + "&checksum=" + hex.EncodeToString(bs.Sum(nil)), nil
-	//return params + "&checksum=" + base64.URLEncoding.EncodeToString(bs.Sum(nil)), nil
+	url := s.Url + "api/" + method + "?" + params + "&checksum="
+	url += hex.EncodeToString(bs.Sum(nil))
+
+	return url, nil
 }
