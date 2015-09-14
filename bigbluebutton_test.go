@@ -1,6 +1,9 @@
 package bigbluebutton
 
 import (
+	"bytes"
+	"io"
+	"net/http"
 	"testing"
 )
 
@@ -54,18 +57,59 @@ func TestRequest(t *testing.T) {
 		AttendeePw  string `url:"attendeePW"`
 	}{"Software Development", "mod123", "att123"}
 
-	res, err := s.Request("create", &data, nil)
+	httpRes, err := s.Request("create", &data, nil)
 	if err != nil {
 		t.Error(err)
 		return
 	}
 
-	bbbRes := &Response{}
+	bbbRes := Response{}
 
-	if err = bbbRes.Unmarshal(res); err != nil {
+	if err = Unmarshal(httpRes, &bbbRes); err != nil {
 		t.Error(err)
 		return
 	}
 
 	CheckStr(t, bbbRes.ReturnCode, "SUCCESS")
+}
+
+type TestBody struct {
+	io.Reader
+}
+
+func (TestBody) Close() error { return nil }
+
+func TestResponse(t *testing.T) {
+	data := `
+		<response>
+			<returncode>SUCCESS</returncode>
+			<meetingID>Software Development</meetingID>
+			<attendeePW>att123</attendeePW>
+			<moderatorPW>mod123</moderatorPW>
+			<createTime>1442270935500</createTime>
+			<createDate>Mon Sep 14 18:48:55 EDT 2015</createDate>
+			<hasUserJoined>false</hasUserJoined>
+			<duration>0</duration>
+			<hasBeenForciblyEnded>false</hasBeenForciblyEnded>
+			<messageKey></messageKey>
+			<message></message>
+		</response>
+	`
+
+	xmlRes := &http.Response{}
+	xmlRes.Body = TestBody{bytes.NewBufferString(data)}
+
+	r := struct {
+		Response
+		MeetingId   string `xml:"meetingID"`
+		AttendeePw  string `xml:"attendeePW"`
+		ModeratorPw string `xml:"moderatorPW"`
+	}{}
+
+	Unmarshal(xmlRes, &r)
+
+	CheckStr(t, r.ReturnCode, "SUCCESS")
+	CheckStr(t, r.MeetingId, "Software Development")
+	CheckStr(t, r.AttendeePw, "att123")
+	CheckStr(t, r.ModeratorPw, "mod123")
 }

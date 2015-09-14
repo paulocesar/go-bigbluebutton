@@ -4,10 +4,11 @@ import (
 	"crypto/sha1"
 	"encoding/hex"
 	"encoding/xml"
-	"github.com/google/go-querystring/query"
 	"io/ioutil"
 	"net/http"
 	"strings"
+
+	"github.com/google/go-querystring/query"
 )
 
 type Server struct {
@@ -70,13 +71,13 @@ type Response struct {
 	ReturnCode string   `xml:"returncode"`
 }
 
-func (r *Response) Unmarshal(res *http.Response) error {
-	bs, err := ioutil.ReadAll(res.Body)
+func Unmarshal(httpRes *http.Response, res interface{}) error {
+	bs, err := ioutil.ReadAll(httpRes.Body)
 	if err != nil {
 		return err
 	}
 
-	if err := xml.Unmarshal(bs, r); err != nil {
+	if err := xml.Unmarshal(bs, res); err != nil {
 		return err
 	}
 
