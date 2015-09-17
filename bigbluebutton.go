@@ -41,14 +41,20 @@ func (s *Server) GetLink(method string, data interface{}) (string, error) {
 	bs.Write([]byte(params))
 	bs.Write([]byte(s.Secret))
 
-	url := s.Url + "api/" + method + "?" + params + "&checksum="
-	url += hex.EncodeToString(bs.Sum(nil))
+	url := s.Url + "api/" + method + "?"
+
+	if params != "" {
+		url += params + "&"
+	}
+
+	url += "checksum=" + hex.EncodeToString(bs.Sum(nil))
 
 	return url, nil
 }
 
 func (s *Server) Request(method string, data interface{}, body interface{}) (*http.Response, error) {
 	link, err := s.GetLink(method, data)
+
 	if err != nil {
 		return nil, err
 	}
@@ -71,8 +77,19 @@ type Response struct {
 	ReturnCode string   `xml:"returncode"`
 }
 
+func GetResponseXml(res *http.Response) (string, error) {
+	bs, err := ioutil.ReadAll(res.Body)
+
+	if err != nil {
+		return "", err
+	}
+
+	return string(bs), nil
+}
+
 func Unmarshal(httpRes *http.Response, res interface{}) error {
 	bs, err := ioutil.ReadAll(httpRes.Body)
+
 	if err != nil {
 		return err
 	}

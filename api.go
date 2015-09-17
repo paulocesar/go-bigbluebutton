@@ -1,7 +1,7 @@
 package bigbluebutton
 
-func (s *Server) GetMeetings() ([]string, error) {
-	res, err := s.Request("getMeeings", nil, nil)
+func (s *Server) GetMeetings() (*[]string, error) {
+	res, err := s.Request("getMeetings", nil, nil)
 
 	if err != nil {
 		return nil, err
@@ -12,6 +12,6 @@ func (s *Server) GetMeetings() ([]string, error) {
 		return nil, err
 	}
 
-	temp := [2]string{"class 1", "class 2"}
+	temp := []string{"TODO"}
 	return &temp, nil
 }

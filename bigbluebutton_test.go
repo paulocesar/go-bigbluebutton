@@ -7,9 +7,6 @@ import (
 	"testing"
 )
 
-var url = "http://104.131.160.203/bigbluebutton/"
-var secret = "5d147f71304097fab535120c809545bc"
-
 func CheckStr(t *testing.T, value string, expected string) {
 	if value != expected {
 		t.Errorf("%s should be equal %s", value, expected)
