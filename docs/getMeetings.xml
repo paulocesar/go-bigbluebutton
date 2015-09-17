@@ -1,0 +1,17 @@
+<response>
+    <returncode>SUCCESS</returncode>
+    <meetings>
+        <meeting>
+            <meetingID>Software Development</meetingID>
+            <meetingName />
+            <createTime>1442525839650</createTime>
+            <createDate>Thu Sep 17 17:37:19 EDT 2015</createDate>
+            <attendeePW>att123</attendeePW>
+            <moderatorPW>mod123</moderatorPW>
+            <hasBeenForciblyEnded>false</hasBeenForciblyEnded>
+            <running>false</running>
+            <duration>0</duration>
+            <hasUserJoined>false</hasUserJoined>
+        </meeting>
+    </meetings>
+</response>
